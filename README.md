@@ -4,14 +4,17 @@ A concurrent HTTP/1.1 server implemented from scratch in Java using a fixed-size
 
 ## Features
 
-- **Thread pool**: fixed-size `ExecutorService` handles requests concurrently without creating a thread per connection
+- **Thread pool**: fixed-size `ExecutorService` handles requests concurrently without creating a thread per connection; a dedicated accept thread hands each `Socket` to the pool, bounding simultaneous connections and preventing resource exhaustion under load
 - **Thread-safe metrics**: `AtomicLong` request counter, uptime, and memory monitoring
-- **Static file serving**: MIME-type detection, streaming via `Files.copy` (no full-file buffering)
+- **Static file serving**: MIME-type detection; files streamed with `Files.copy` instead of being buffered into memory, so large files don't exhaust heap
 - **RESTful API**: `/api/stats`, `/api/time`, `/api/echo`, `/api/health` returning JSON
-- **Security**: URL decoding + path normalization blocks directory traversal (`..` and `%2e%2e` variants)
-- **Graceful shutdown**: SIGINT/SIGTERM shuts down the accept loop and thread pool cleanly
+- **Security**: URL decoding + path normalization resolves every request against the web root and rejects anything that escapes it with `400`, blocking both plain `..` and percent-encoded (`%2e%2e`) traversal
+- **Graceful shutdown**: SIGINT/SIGTERM stops the accept loop and thread pool cleanly
 - **Configurable**: port, pool size, and web root passed as CLI arguments
-- **Tested**: JUnit 5 integration tests including a 50-request concurrency test
+- **Resource management**: sockets closed in `finally`, try-with-resources streams, and a read timeout so idle connections can't pin worker threads
+- **Tested**: JUnit 5 integration tests including traversal attacks, 404/501 handling, API checks, and a 50-request concurrency test
+- **Web interface**: HTML5/CSS3/JavaScript frontend with live stats, a contact form, and built-in load testing (see `webroot/`)
+- **Scope**: one request per connection (no HTTP keep-alive/pipelining), no HTTPS, authentication, or rate limiting, and hand-built JSON responses — natural next steps are a router, a serialization library, and a logging framework
 
 ## API
 
@@ -80,17 +83,6 @@ multithreaded-http-server/
     └── script.js
 ```
 
-## Implementation Notes
-
-### Concurrency
-A fixed-size thread pool (`Executors.newFixedThreadPool`) bounds the number of simultaneous connections, preventing resource exhaustion under load. A dedicated accept thread hands each accepted `Socket` to the pool. The request counter uses `AtomicLong` for thread-safe visibility across all worker threads.
-
-### Security
-Request paths are URL-decoded and resolved against the web root with `normalize()`. If the normalized path escapes the web root, the request is rejected with `400 Bad Request`. This closes both plain `..` traversal and percent-encoded (`%2e%2e`) variants.
-
-### Resource Management
-Sockets are closed in a `finally` block; the input/output streams use try-with-resources. Files are streamed to the response with `Files.copy` instead of being read into memory, so large files do not exhaust heap. A socket read timeout prevents worker threads from being pinned by idle connections.
-
 ## Testing
 
 `HttpServerTest` covers:
@@ -101,18 +93,3 @@ Sockets are closed in a `finally` block; the input/output streams use try-with-r
 - 50 concurrent requests against a single server instance
 - Content-type mapping unit test
 
-## Known Limitations
-
-- Handles one request per connection (no HTTP keep-alive / pipelining)
-- No HTTPS/TLS, authentication, or rate limiting
-- Single-file implementation; a router and logging framework would be the next refactor
-- API responses are hand-built JSON strings rather than serialized objects
-
-## Skills Demonstrated
-
-- **Java core**: I/O streams, exception handling, collections, NIO `Path`/`Files`
-- **Concurrency**: `ExecutorService`, `AtomicLong`, thread-safe state
-- **Networking**: sockets, HTTP request parsing, status codes, MIME types
-- **Security**: input validation, path traversal prevention
-- **Tooling**: Maven build, JUnit 5 testing
-- **Frontend**: HTML5, CSS3, JavaScript ES6+ (see `webroot/`)
