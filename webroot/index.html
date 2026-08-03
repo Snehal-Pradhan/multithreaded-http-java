@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>Multi-threaded HTTP Server with JavaScript</title>
+    <link rel='stylesheet' href='style.css'>
+</head>
+<body>
+<div class='container'>
+    <h1>Multi-threaded HTTP Server </h1>
+    <p>This page demonstrates both server-side file serving and client-side JavaScript execution.</p>
+
+    <div class='info-box'>
+        <h3>Real-time Features</h3>
+        <p><strong>Current Time:</strong> <span id="current-time">Loading...</span></p>
+        <p><strong>Page Visits:</strong> <span id="visit-counter">0</span> (stored in browser)</p>
+    </div>
+
+    <div class='info-box'>
+        <h3>Interactive Features</h3>
+        <button onclick="showAlert()" class="button">Test Alert</button>
+        <button onclick="changeBackground()" class="button">Change Background</button>
+        <button onclick="addDynamicContent()" class="button">Add Dynamic Content</button>
+    </div>
+
+    <div class='info-box'>
+        <h3>Thread Pool Testing</h3>
+        <p>Test your server's concurrent request handling:</p>
+        <button id="load-test-btn" onclick="simulateLoad()" class="button">Test Thread Pool</button>
+        <div id="load-status"></div>
+    </div>
+
+    <div class='info-box'>
+        <h3>Interactive Form</h3>
+        <form onsubmit="handleContactForm(event)">
+            <p>
+                <label>Name: </label>
+                <input type="text" name="name" required style="padding: 8px; margin: 5px;">
+            </p>
+            <p>
+                <label>Message: </label>
+                <textarea name="message" required style="padding: 8px; margin: 5px; width: 200px;"></textarea>
+            </p>
+            <button type="submit" class="button">Send Message</button>
+        </form>
+    </div>
+
+    <div id="server-stats" class="info-box">
+        <h3>Server Statistics</h3>
+        <p>Loading stats...</p>
+    </div>
+
+    <div class='links'>
+        <a href='/about.html' class='button'>About This Server</a>
+        <a href='/nonexistent.html' class='button'>Test 404 Error</a>
+    </div>
+
+    <div class='info-box'>
+        <h3>How This Works</h3>
+        <ul>
+            <li><strong>Server:</strong> Serves static files (HTML, CSS, JavaScript)</li>
+            <li><strong>Browser:</strong> Renders HTML, applies CSS, executes JavaScript</li>
+            <li><strong>JavaScript:</strong> Adds interactivity, makes additional requests</li>
+            <li><strong>Threading:</strong> Multiple users can interact simultaneously</li>
+        </ul>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
